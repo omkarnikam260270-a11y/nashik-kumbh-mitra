@@ -93,6 +93,90 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
     );
   });
 
+// Nearby Hotels and Public Toilets
+const nearbyLayer = L.layerGroup().addTo(map);
+
+async function loadNearbyPlaces(type) {
+  const center = map.getCenter();
+  const radius = 5000;
+
+  let query = "";
+
+  if (type === "hotels") {
+    query = `
+      [out:json][timeout:25];
+      (
+        node(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+        way(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+        relation(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+      );
+      out center;
+    `;
+  } else {
+    query = `
+      [out:json][timeout:25];
+      (
+        node(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
+        way(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
+        relation(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
+      );
+      out center;
+    `;
+  }
+
+  const buttons = document.querySelectorAll("#showHotels, #showToilets");
+  buttons.forEach(button => button.disabled = true);
+
+  status.textContent = "जवळची ठिकाणे शोधत आहे...";
+
+  try {
+    const response = await fetch(
+      "https://overpass-api.de/api/interpreter",
+      {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query)
+      }
+    );
+
+    if (!response.ok) throw new Error("Data unavailable");
+
+    const data = await response.json();
+    nearbyLayer.clearLayers();
+
+    data.elements.forEach(place => {
+      const lat = place.lat ?? place.center?.lat;
+      const lng = place.lon ?? place.center?.lon;
+
+      if (lat == null || lng == null) return;
+
+      const name = place.tags?.name ||
+        (type === "hotels" ? "Hotel / Lodge" : "Public Toilet");
+
+      L.marker([lat, lng])
+        .addTo(nearbyLayer)
+        .bindPopup("<strong>" + name + "</strong>");
+    });
+
+    status.textContent = data.elements.length
+      ? data.elements.length + " ठिकाणे सापडली."
+      : "या परिसरात नोंदवलेली ठिकाणे सापडली नाहीत.";
+
+  } catch (error) {
+    status.textContent =
+      "माहिती मिळाली नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.";
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+document.getElementById("showHotels").addEventListener("click", () => {
+  loadNearbyPlaces("hotels");
+});
+
+document.getElementById("showToilets").addEventListener("click", () => {
+  loadNearbyPlaces("toilets");
+});
+
   setTimeout(function () {
     map.invalidateSize();
   }, 300);
