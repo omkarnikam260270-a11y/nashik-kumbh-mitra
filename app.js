@@ -22,7 +22,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
   const map = L.map("kumbhMap").setView([19.9975, 73.7898], 11);
 
   // Map tiles
-  L.tileLayer("https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19
 }).addTo(map);
