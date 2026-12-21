@@ -8,6 +8,10 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
   <title>Nashik Kumbh Mitra</title>
 </head>
 <body>
@@ -43,7 +47,30 @@
         <button class="tile" data-target="updates"><span>📢</span><b data-i18n="updates">महत्त्वाच्या सूचना</b><small data-i18n="updatesDesc">अधिकृत अपडेट्स</small></button>
       </div>
     </section>
+<section id="interactiveMap" class="content-section">
+  <div class="section-heading">
+    <h2>🗺️ Nashik Kumbh Live Map</h2>
+    <span>Explore Nashik</span>
+  </div>
 
+  <div class="safe-box">
+    <strong>📍 तुमचे सध्याचे लोकेशन</strong>
+    <p id="locationStatus">
+      तुमचे लोकेशन पाहण्यासाठी खालील बटण दाबा.
+    </p>
+
+    <button id="locateMe" class="primary-link" type="button">
+      📍 Show My Location
+    </button>
+  </div>
+
+  <div id="kumbhMap"></div>
+
+  <p class="muted">
+    नकाशावरील ठिकाणे मार्गदर्शनासाठी आहेत.
+    प्रत्यक्ष प्रवासापूर्वी मार्ग व प्रवेश तपासा.
+  </p>
+</section>
     <section id="places" class="content-section">
       <div class="section-heading"><h2 id="placesTitle">घाट आणि मंदिरे</h2><span id="placesSub">नकाशावर शोधा</span></div>
       <div class="place-card">
