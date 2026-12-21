@@ -9,3 +9,89 @@ document.getElementById('language').addEventListener('change',e=>setLanguage(e.t
 document.querySelectorAll('.tile').forEach(btn=>btn.addEventListener('click',()=>document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth'})));
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();document.querySelectorAll('.place-card,.tile,.safe-box,.update-card').forEach(el=>{el.hidden=!!q&&!el.textContent.toLowerCase().includes(q)});});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+
+/* Nashik Kumbh Interactive Map */
+document.addEventListener("DOMContentLoaded", function () {
+  const mapElement = document.getElementById("kumbhMap");
+  const locateButton = document.getElementById("locateMe");
+  const status = document.getElementById("locationStatus");
+
+  if (!mapElement || typeof L === "undefined") return;
+
+  // Create map
+  const map = L.map("kumbhMap").setView([19.9975, 73.7898], 11);
+
+  // Map tiles
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: "abcd",
+    maxZoom: 20
+  }).addTo(map);
+
+  // Important places
+  const places = [
+    {
+      name: "Ramkund, Nashik",
+      position: [20.0063, 73.7905]
+    },
+    {
+      name: "Trimbakeshwar Temple",
+      position: [19.9322, 73.5307]
+    }
+  ];
+
+  places.forEach(function (place) {
+    L.marker(place.position)
+      .addTo(map)
+      .bindPopup("<strong>" + place.name + "</strong>");
+  });
+
+  // Current location
+  let userMarker = null;
+  let accuracyCircle = null;
+
+  locateButton.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      status.textContent = "तुमच्या browser मध्ये Location सुविधा उपलब्ध नाही.";
+      return;
+    }
+
+    status.textContent = "तुमचे लोकेशन शोधत आहे...";
+
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        if (userMarker) map.removeLayer(userMarker);
+        if (accuracyCircle) map.removeLayer(accuracyCircle);
+
+        userMarker = L.marker([lat, lng])
+          .addTo(map)
+          .bindPopup("📍 Your Current Location")
+          .openPopup();
+
+        accuracyCircle = L.circle([lat, lng], {
+          radius: position.coords.accuracy,
+          color: "#1d5d8f",
+          fillOpacity: 0.12
+        }).addTo(map);
+
+        map.setView([lat, lng], 15);
+        status.textContent = "तुमचे सध्याचे लोकेशन नकाशावर दाखवले आहे.";
+      },
+      function (error) {
+        status.textContent =
+          "Location मिळाले नाही. कृपया Browser Location Permission तपासा.";
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000
+      }
+    );
+  });
+
+  setTimeout(function () {
+    map.invalidateSize();
+  }, 300);
+});
