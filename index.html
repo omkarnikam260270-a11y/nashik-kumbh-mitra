@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b63">
+  <meta name="description" content="Nashik Kumbh Mitra — a multilingual guide to useful Kumbh information.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Nashik Kumbh Mitra</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-icon">ॐ</div>
+      <div><strong>Nashik Kumbh Mitra</strong><small id="tagline">तुमचा कुंभ, तुमचा साथी</small></div>
+    </div>
+    <select id="language" aria-label="Choose language">
+      <option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option>
+    </select>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow" id="welcome">नाशिक कुंभ मार्गदर्शक</p>
+      <h1 id="headline">कुंभयात्रा अधिक सोपी, सुरक्षित आणि माहितीपूर्ण.</h1>
+      <p id="intro">घाट, मंदिरे, मदत आणि महत्त्वाच्या सूचनांची माहिती एका ठिकाणी.</p>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="शोधा: घाट, मंदिर, मदत..." /></label>
+    </section>
+
+    <section class="notice" aria-live="polite">
+      <div class="notice-icon">ⓘ</div>
+      <div><strong id="noticeTitle">महत्त्वाची सूचना</strong><p id="noticeText">ही पहिली आवृत्ती आहे. अधिकृत तारखा, हेल्पलाइन, वाहतूक आणि गर्दीची माहिती प्रकाशित करण्यापूर्वी संबंधित प्रशासनाकडून पडताळा.</p></div>
+    </section>
+
+    <section>
+      <div class="section-heading"><h2 id="servicesTitle">सेवा शोधा</h2><span id="servicesSub">उपयुक्त माहिती</span></div>
+      <div class="tiles" id="tiles">
+        <button class="tile" data-target="places"><span>🛕</span><b data-i18n="ghats">घाट आणि मंदिरे</b><small data-i18n="ghatsDesc">स्थळांची माहिती</small></button>
+        <button class="tile" data-target="help"><span>🆘</span><b data-i18n="help">आपत्कालीन मदत</b><small data-i18n="helpDesc">मदत कुठे मिळेल?</small></button>
+        <button class="tile" data-target="lost"><span>🤝</span><b data-i18n="lost">हरवले-सापडले</b><small data-i18n="lostDesc">सुरक्षित मदत मार्ग</small></button>
+        <button class="tile" data-target="updates"><span>📢</span><b data-i18n="updates">महत्त्वाच्या सूचना</b><small data-i18n="updatesDesc">अधिकृत अपडेट्स</small></button>
+      </div>
+    </section>
+
+    <section id="places" class="content-section">
+      <div class="section-heading"><h2 id="placesTitle">घाट आणि मंदिरे</h2><span id="placesSub">नकाशावर शोधा</span></div>
+      <div class="place-card">
+        <div class="place-emoji">🌊</div><div class="place-info"><h3>रामकुंड (Ramkund)</h3><p id="ramkundDesc">पंचवटी, नाशिक — गोदावरी नदीकाठचे प्रसिद्ध तीर्थस्थळ.</p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=Ramkund%2C%20Nashik" id="ramkundMap">नकाशावर पहा ↗</a></div>
+      </div>
+      <div class="place-card">
+        <div class="place-emoji">🛕</div><div class="place-info"><h3>त्र्यंबकेश्वर मंदिर (Trimbakeshwar Temple)</h3><p id="trimbakDesc">त्र्यंबकेश्वर, नाशिक जिल्हा — प्रवासापूर्वी दर्शन/प्रवेश सूचना तपासा.</p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=Trimbakeshwar%20Temple%2C%20Maharashtra" id="trimbakMap">नकाशावर पहा ↗</a></div>
+      </div>
+      <p class="muted" id="placeDisclaimer">टीप: नकाशातील मार्ग, प्रवेश आणि उपलब्धता प्रत्यक्ष प्रवासापूर्वी तपासा.</p>
+    </section>
+
+    <section id="help" class="content-section">
+      <div class="section-heading"><h2 id="helpTitle">आपत्कालीन मदत</h2><span>Safety first</span></div>
+      <div class="safe-box"><strong id="helpWarning">अधिकृत मदत घ्या</strong><p id="helpBody">तातडीच्या प्रसंगी जवळच्या पोलीस/वैद्यकीय मदत केंद्राशी संपर्क साधा किंवा भारतातील अधिकृत आपत्कालीन क्रमांक 112 वर कॉल करा. गर्दीत अडकल्यास ढकलाढकली करू नका; अधिकृत कर्मचाऱ्यांच्या सूचनांचे पालन करा.</p><a class="primary-link" href="tel:112">Call 112</a></div>
+      <p class="muted" id="helpDisclaimer">स्थानिक Kumbh नियंत्रण कक्षाचे क्रमांक प्रशासनाकडून पडताळल्यानंतर येथे जोडले जातील.</p>
+    </section>
+
+    <section id="lost" class="content-section">
+      <div class="section-heading"><h2 id="lostTitle">हरवले-सापडले</h2><span>Lost & Found</span></div>
+      <div class="safe-box">
+        <strong id="lostHeading">एखादी व्यक्ती हरवली असल्यास</strong>
+        <p id="lostBody">जवळच्या पोलीस मदत केंद्रात किंवा अधिकृत Lost & Found कक्षात त्वरित जा. लहान मुलांना सुरक्षित, अधिकृत कर्मचाऱ्यांकडेच मदतीसाठी द्या.</p>
+        <p id="privacyNote" class="privacy">या वेबसाइटवर कोणाचेही नाव, फोटो, फोन नंबर किंवा वैयक्तिक माहिती सार्वजनिकपणे पोस्ट करू नका.</p>
+      </div>
+    </section>
+
+    <section id="updates" class="content-section">
+      <div class="section-heading"><h2 id="updatesTitle">महत्त्वाच्या सूचना</h2><span>Updates</span></div>
+      <div class="update-card"><span class="pill" id="draftLabel">प्रारंभिक आवृत्ती</span><p id="updatesBody">अधिकृत स्नान तारखा, वाहतूक बदल, घाट प्रवेश, पार्किंग आणि गर्दीविषयक सूचना प्रशासनाच्या पुष्टीशिवाय येथे दाखवू नयेत.</p></div>
+    </section>
+
+    <section class="about">
+      <h2 id="aboutTitle">Nashik Kumbh Mitra बद्दल</h2>
+      <p id="aboutBody">भाविकांना उपयुक्त माहिती सहज मिळावी यासाठी तयार केलेला स्वतंत्र माहिती उपक्रम. हे सरकारी किंवा अधिकृत कुंभमेळा अॅप नाही.</p>
+    </section>
+  </main>
+
+  <footer><span>© Nashik Kumbh Mitra</span><span id="footerText">माहिती वापरण्यापूर्वी पडताळा.</span></footer>
+  <nav class="bottom-nav"><a href="#top" id="navHome">⌂ <span>Home</span></a><a href="#places" id="navMap">⌖ <span>Map</span></a><a href="#help" id="navHelp">✚ <span>Help</span></a><a href="#aboutTitle" id="navAbout">ⓘ <span>About</span></a></nav>
+  <script src="app.js"></script>
+</body>
+</html>
