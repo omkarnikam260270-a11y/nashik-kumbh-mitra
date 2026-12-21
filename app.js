@@ -11,7 +11,7 @@ document.getElementById('search').addEventListener('input',e=>{const q=e.target.
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 
 /* Nashik Kumbh Interactive Map */
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   const mapElement = document.getElementById("kumbhMap");
   const locateButton = document.getElementById("locateMe");
   const status = document.getElementById("locationStatus");
@@ -94,4 +94,4 @@ document.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     map.invalidateSize();
   }, 300);
-});
+})();
