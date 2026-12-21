@@ -22,11 +22,10 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
   const map = L.map("kumbhMap").setView([19.9975, 73.7898], 11);
 
   // Map tiles
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: "abcd",
-    maxZoom: 20
-  }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+  attribution: '&copy; OpenStreetMap contributors',
+  maxZoom: 19
+}).addTo(map);
 
   // Important places
   const places = [
