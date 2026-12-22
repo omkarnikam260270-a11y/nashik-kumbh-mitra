@@ -144,15 +144,12 @@ try {
     }
   );
 
-  if (!response.ok) {
-    throw new Error("Server Error: " + response.status);
-  }
-
-  const responseText = await response.text();
-
-if (!responseText.trim().startsWith("{")) {
-  throw new Error(responseText.substring(0, 300));
+ if (!response.ok) {
+  throw new Error("Server Error: " + response.status);
 }
+
+const data = await response.json();
+nearbyLayer.clearLayers();
 
 const data = JSON.parse(responseText);
   nearbyLayer.clearLayers();
