@@ -146,11 +146,54 @@ L.tileLayer(
 
           if (!lat || !lng) return;
 
-          const name = place.tags?.name || "Hotel";
+          
+const tags = place.tags || {};
+const name = tags.name || "Hotel";
 
-          L.marker([lat, lng])
-            .addTo(nearbyLayer)
-            .bindPopup("<strong>🏨 " + name + "</strong>");
+const popupContent = document.createElement("div");
+
+const heading = document.createElement("strong");
+heading.textContent = "🏨 " + name;
+popupContent.appendChild(heading);
+
+function addInfo(label, value) {
+  if (!value) return;
+
+  const line = document.createElement("p");
+  line.textContent = label + ": " + value;
+  popupContent.appendChild(line);
+}
+
+const address = [
+  tags["addr:street"],
+  tags["addr:suburb"],
+  tags["addr:city"]
+].filter(Boolean).join(", ");
+
+addInfo("📍 Address", address);
+addInfo("⭐ Rating", tags.stars);
+addInfo("📞 Contact", tags.phone || tags["contact:phone"]);
+addInfo("🛏️ Rooms", tags.rooms);
+addInfo("🕒 Check-in", tags.check_in);
+addInfo("🕒 Check-out", tags.check_out);
+
+if (tags.website || tags["contact:website"]) {
+  const link = document.createElement("a");
+  link.href = tags.website || tags["contact:website"];
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "🌐 Visit Website";
+  popupContent.appendChild(link);
+}
+
+if (!address && !tags.phone && !tags.stars && !tags.rooms && !tags.website && !tags["contact:website"]) {
+  addInfo("ℹ️", "Additional information not available.");
+}
+
+L.marker([lat, lng])
+  .addTo(nearbyLayer)
+  .bindPopup(popupContent);
+
         });
 
         if (status) {
