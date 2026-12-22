@@ -211,10 +211,14 @@ L.marker([lat, lng])
     });
   }
 
+ 
   // Nearby Public Toilets Feature
   const toiletsLayer = L.layerGroup().addTo(map);
 
+  const toiletsButton = document.getElementById("showToilets");
+
   console.log("Toilet button found:", toiletsButton);
+
 
   if (toiletsButton) {
     toiletsButton.addEventListener("click", async function () {
