@@ -130,6 +130,7 @@ async function loadNearbyPlaces(type) {
   status.textContent = "जवळची ठिकाणे शोधत आहे...";
 
   
+
 try {
   const response = await fetch(
     "https://overpass-api.de/api/interpreter",
@@ -144,15 +145,34 @@ try {
     }
   );
 
- if (!response.ok) {
-  throw new Error("Server Error: " + response.status);
-}
+  if (!response.ok) {
+    throw new Error("Server Error: " + response.status);
+  }
 
-const data = await response.json();
-nearbyLayer.clearLayers();
+  const responseText = await response.text();
+  const data = JSON.parse(responseText);
 
-const data = JSON.parse(responseText);
   nearbyLayer.clearLayers();
+
+  data.elements.forEach(place => {
+    const lat = place.lat ?? place.center?.lat;
+    const lng = place.lon ?? place.center?.lon;
+
+    if (lat == null || lng == null) return;
+
+    const name = place.tags?.name ||
+      (type === "hotels" ? "Hotel / Lodge" : "Public Toilet");
+
+    L.marker([lat, lng])
+      .addTo(nearbyLayer)
+      .bindPopup(name);
+  });
+
+  status.textContent = data.elements.length
+    ? data.elements.length + " ठिकाणे सापडली."
+    : "या परिसरात नोंदवलेली ठिकाणे सापडली नाहीत.";
+
+
 
 
       L.marker([lat, lng])
