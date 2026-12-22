@@ -129,28 +129,28 @@ async function loadNearbyPlaces(type) {
 
   status.textContent = "जवळची ठिकाणे शोधत आहे...";
 
-  try {
-    const response = await fetch(
-      "https://overpass.private.coffee/api/interpreter",
-      {
-        method: "POST",
-        body: "data=" + encodeURIComponent(query)
-      }
-    );
+  
+try {
+  const response = await fetch(
+    "https://overpass-api.de/api/interpreter",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({
+        data: query
+      })
+    }
+  );
 
-    if (!response.ok) throw new Error("Data unavailable");
+  if (!response.ok) {
+    throw new Error("Server Error: " + response.status);
+  }
 
-    const data = await response.json();
-    nearbyLayer.clearLayers();
+  const data = await response.json();
+  nearbyLayer.clearLayers();
 
-    data.elements.forEach(place => {
-      const lat = place.lat ?? place.center?.lat;
-      const lng = place.lon ?? place.center?.lon;
-
-      if (lat == null || lng == null) return;
-
-      const name = place.tags?.name ||
-        (type === "hotels" ? "Hotel / Lodge" : "Public Toilet");
 
       L.marker([lat, lng])
         .addTo(nearbyLayer)
