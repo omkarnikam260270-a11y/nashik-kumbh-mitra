@@ -211,6 +211,94 @@ L.marker([lat, lng])
     });
   }
 
+  // Nearby Public Toilets Feature
+  const toiletsLayer = L.layerGroup().addTo(map);
+
+  const toiletsButton = document.getElementById("showToilets");
+
+  if (toiletsButton) {
+    toiletsButton.addEventListener("click", async function () {
+
+      if (!userMarker) {
+        if (status) status.textContent = "आधी Show My Location वर क्लिक करा.";
+        return;
+      }
+
+      if (status) status.textContent = "जवळची Public Toilets शोधत आहे...";
+
+      const location = userMarker.getLatLng();
+      const radius = 5000;
+
+      const query = `
+        [out:json][timeout:25];
+        (
+          node(around:${radius},${location.lat},${location.lng})["amenity"="toilets"];
+          way(around:${radius},${location.lat},${location.lng})["amenity"="toilets"];
+          relation(around:${radius},${location.lat},${location.lng})["amenity"="toilets"];
+        );
+        out center tags;
+      `;
+
+      try {
+        const url = "https://overpass-api.de/api/interpreter?data=" +
+          encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Toilet data unavailable");
+        }
+
+        const data = await response.json();
+        toiletsLayer.clearLayers();
+
+        data.elements.forEach(function (place) {
+          const lat = place.lat || place.center?.lat;
+          const lng = place.lon || place.center?.lon;
+
+          if (!lat || !lng) return;
+
+          const tags = place.tags || {};
+          const name = tags.name || "Public Toilet";
+
+          const popup = document.createElement("div");
+          const heading = document.createElement("strong");
+          heading.textContent = "🚻 " + name;
+          popup.appendChild(heading);
+
+          function addInfo(label, value) {
+            if (!value) return;
+            const line = document.createElement("p");
+            line.textContent = label + ": " + value;
+            popup.appendChild(line);
+          }
+
+          addInfo("Operator", tags.operator);
+          addInfo("Access", tags.access);
+          addInfo("Fee", tags.fee);
+          addInfo("Wheelchair Access", tags.wheelchair);
+          addInfo("Opening Hours", tags.opening_hours);
+
+          L.marker([lat, lng])
+            .addTo(toiletsLayer)
+            .bindPopup(popup);
+        });
+
+        if (status) {
+          status.textContent = data.elements.length
+            ? data.elements.length + " Public Toilets सापडली."
+            : "या परिसरात Public Toilets ची माहिती उपलब्ध नाही.";
+        }
+
+      } catch (error) {
+        console.error(error);
+        if (status) {
+          status.textContent = "Toilets शोधता आल्या नाहीत. पुन्हा प्रयत्न करा.";
+        }
+      }
+    });
+  }
+
   setTimeout(function () {
     map.invalidateSize();
   }, 500);
