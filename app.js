@@ -161,9 +161,9 @@ async function loadNearbyPlaces(type) {
       ? data.elements.length + " ठिकाणे सापडली."
       : "या परिसरात नोंदवलेली ठिकाणे सापडली नाहीत.";
 
-  } catch (error) {
-    status.textContent =
-      "माहिती मिळाली नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.";
+ } catch (error) {
+    status.textContent = "Error: " + error.message;
+    console.log("Nearby Places Error:", error);
   } finally {
     buttons.forEach(button => button.disabled = false);
   }
