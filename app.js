@@ -10,6 +10,7 @@ document.querySelectorAll('.tile').forEach(btn=>btn.addEventListener('click',()=
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();document.querySelectorAll('.place-card,.tile,.safe-box,.update-card').forEach(el=>{el.hidden=!!q&&!el.textContent.toLowerCase().includes(q)});});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 
+
 /* Nashik Kumbh Interactive Map */
 (function () {
   const mapElement = document.getElementById("kumbhMap");
@@ -18,19 +19,16 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
 
   if (!mapElement || typeof L === "undefined") return;
 
-  // Create map
   const map = L.map("kumbhMap").setView([19.9975, 73.7898], 11);
 
-  // Map tiles
- L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-  {
-    attribution: "Tiles © Esri",
-    maxZoom: 19
-  }
-).addTo(map);
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles © Esri",
+      maxZoom: 19
+    }
+  ).addTo(map);
 
-  // Important places
   const places = [
     {
       name: "Ramkund, Nashik",
@@ -48,159 +46,58 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
       .bindPopup("<strong>" + place.name + "</strong>");
   });
 
-  // Current location
   let userMarker = null;
   let accuracyCircle = null;
 
-  locateButton.addEventListener("click", function () {
-    if (!navigator.geolocation) {
-      status.textContent = "तुमच्या browser मध्ये Location सुविधा उपलब्ध नाही.";
-      return;
-    }
-
-    status.textContent = "तुमचे लोकेशन शोधत आहे...";
-
-    navigator.geolocation.getCurrentPosition(
-      function (position) {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-
-        if (userMarker) map.removeLayer(userMarker);
-        if (accuracyCircle) map.removeLayer(accuracyCircle);
-
-        userMarker = L.marker([lat, lng])
-          .addTo(map)
-          .bindPopup("📍 Your Current Location")
-          .openPopup();
-
-        accuracyCircle = L.circle([lat, lng], {
-          radius: position.coords.accuracy,
-          color: "#1d5d8f",
-          fillOpacity: 0.12
-        }).addTo(map);
-
-        map.setView([lat, lng], 15);
-        status.textContent = "तुमचे सध्याचे लोकेशन नकाशावर दाखवले आहे.";
-      },
-      function (error) {
-        status.textContent =
-          "Location मिळाले नाही. कृपया Browser Location Permission तपासा.";
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000
+  if (locateButton) {
+    locateButton.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        if (status) status.textContent = "Browser Location सुविधा उपलब्ध नाही.";
+        return;
       }
-    );
-  });
 
-// Nearby Hotels and Public Toilets
-const nearbyLayer = L.layerGroup().addTo(map);
+      if (status) status.textContent = "तुमचे लोकेशन शोधत आहे...";
 
-async function loadNearbyPlaces(type) {
-  const center = map.getCenter();
-  const radius = 5000;
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
 
-  let query = "";
+          if (userMarker) map.removeLayer(userMarker);
+          if (accuracyCircle) map.removeLayer(accuracyCircle);
 
-  if (type === "hotels") {
-    query = `
-      [out:json][timeout:25];
-      (
-        node(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
-        way(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
-        relation(around:${radius},${center.lat},${center.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+          userMarker = L.marker([lat, lng])
+            .addTo(map)
+            .bindPopup("📍 Your Current Location")
+            .openPopup();
+
+          accuracyCircle = L.circle([lat, lng], {
+            radius: position.coords.accuracy,
+            color: "#1d5d8f",
+            fillOpacity: 0.12
+          }).addTo(map);
+
+          map.setView([lat, lng], 15);
+
+          if (status) {
+            status.textContent = "तुमचे सध्याचे लोकेशन नकाशावर दाखवले आहे.";
+          }
+        },
+        function () {
+          if (status) {
+            status.textContent = "Location मिळाले नाही. Browser Permission तपासा.";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000
+        }
       );
-      out center;
-    `;
-  } else {
-    query = `
-      [out:json][timeout:25];
-      (
-        node(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
-        way(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
-        relation(around:${radius},${center.lat},${center.lng})["amenity"="toilets"];
-      );
-      out center;
-    `;
-  }
-
-  const buttons = document.querySelectorAll("#showHotels, #showToilets");
-  buttons.forEach(button => button.disabled = true);
-
-  status.textContent = "जवळची ठिकाणे शोधत आहे...";
-
-  
-
-try {
-  const response = await fetch(
-    "https://overpass-api.de/api/interpreter",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        data: query
-      })
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Server Error: " + response.status);
-  }
-
-  const responseText = await response.text();
-  const data = JSON.parse(responseText);
-
-  nearbyLayer.clearLayers();
-
-  data.elements.forEach(place => {
-    const lat = place.lat ?? place.center?.lat;
-    const lng = place.lon ?? place.center?.lon;
-
-    if (lat == null || lng == null) return;
-
-    const name = place.tags?.name ||
-      (type === "hotels" ? "Hotel / Lodge" : "Public Toilet");
-
-    L.marker([lat, lng])
-      .addTo(nearbyLayer)
-      .bindPopup(name);
-  });
-
-  status.textContent = data.elements.length
-    ? data.elements.length + " ठिकाणे सापडली."
-    : "या परिसरात नोंदवलेली ठिकाणे सापडली नाहीत.";
-
-
-
-
-      L.marker([lat, lng])
-        .addTo(nearbyLayer)
-        .bindPopup("<strong>" + name + "</strong>");
     });
-
-    status.textContent = data.elements.length
-      ? data.elements.length + " ठिकाणे सापडली."
-      : "या परिसरात नोंदवलेली ठिकाणे सापडली नाहीत.";
-
- } catch (error) {
-    status.textContent = "Error: " + error.message;
-    console.log("Nearby Places Error:", error);
-  } finally {
-    buttons.forEach(button => button.disabled = false);
   }
-}
-
-document.getElementById("showHotels").addEventListener("click", () => {
-  loadNearbyPlaces("hotels");
-});
-
-document.getElementById("showToilets").addEventListener("click", () => {
-  loadNearbyPlaces("toilets");
-});
 
   setTimeout(function () {
     map.invalidateSize();
-  }, 300);
+  }, 500);
+
 })();
