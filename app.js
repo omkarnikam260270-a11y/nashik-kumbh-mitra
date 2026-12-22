@@ -148,7 +148,13 @@ try {
     throw new Error("Server Error: " + response.status);
   }
 
-  const data = await response.json();
+  const responseText = await response.text();
+
+if (!responseText.trim().startsWith("{")) {
+  throw new Error(responseText.substring(0, 300));
+}
+
+const data = JSON.parse(responseText);
   nearbyLayer.clearLayers();
 
 
