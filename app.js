@@ -25,7 +25,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     {
       attribution: "Tiles © Esri",
-      maxZoom: 19
+      maxZoom: 18
     }
   ).addTo(map);
 
