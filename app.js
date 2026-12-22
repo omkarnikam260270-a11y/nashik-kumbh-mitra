@@ -96,6 +96,76 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
     });
   }
 
+  // Nearby Hotels Feature
+  const nearbyLayer = L.layerGroup().addTo(map);
+
+  const hotelsButton = document.getElementById("showHotels");
+
+  if (hotelsButton) {
+    hotelsButton.addEventListener("click", async function () {
+
+      if (!userMarker) {
+        if (status) status.textContent = "आधी Show My Location वर क्लिक करा.";
+        return;
+      }
+
+      if (status) status.textContent = "जवळची Hotels शोधत आहे...";
+
+      const location = userMarker.getLatLng();
+      const radius = 5000;
+
+      const query = `
+        [out:json][timeout:25];
+        (
+          node(around:${radius},${location.lat},${location.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+          way(around:${radius},${location.lat},${location.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+          relation(around:${radius},${location.lat},${location.lng})["tourism"~"hotel|motel|guest_house|hostel"];
+        );
+        out center tags;
+      `;
+
+      try {
+        const url = "https://overpass-api.de/api/interpreter?data=" +
+          encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Hotel data unavailable");
+        }
+
+        const data = await response.json();
+
+        nearbyLayer.clearLayers();
+
+        data.elements.forEach(function (place) {
+          const lat = place.lat || place.center?.lat;
+          const lng = place.lon || place.center?.lon;
+
+          if (!lat || !lng) return;
+
+          const name = place.tags?.name || "Hotel";
+
+          L.marker([lat, lng])
+            .addTo(nearbyLayer)
+            .bindPopup("<strong>🏨 " + name + "</strong>");
+        });
+
+        if (status) {
+          status.textContent = data.elements.length
+            ? data.elements.length + " जवळची Hotel ठिकाणे सापडली."
+            : "या परिसरात Hotel माहिती उपलब्ध नाही.";
+        }
+
+      } catch (error) {
+        console.error(error);
+        if (status) {
+          status.textContent = "Hotels शोधता आले नाहीत. पुन्हा प्रयत्न करा.";
+        }
+      }
+    });
+  }
+
   setTimeout(function () {
     map.invalidateSize();
   }, 500);
